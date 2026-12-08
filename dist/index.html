@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f8">
+  <meta name="description" content="Browser-based JSON formatting, text comparison, and timestamp conversion by Mohamad Naboulsi.">
+  <title>Developer Tools · moe.dev</title>
+  <link rel="icon" href="./favicon.ico">
+  <script src="./theme.js"></script>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace-title">Skip to workspace</a>
+  <header class="topbar">
+    <a href="https://www.mhmdnab.dev/" class="identity" aria-label="moe.dev portfolio">moe.dev</a>
+    <nav class="portfolio-nav" aria-label="Portfolio">
+      <div class="portfolio-sections">
+        <a href="https://www.mhmdnab.dev/#work">Work</a>
+        <a href="https://www.mhmdnab.dev/#skills">Skills</a>
+        <a href="https://www.mhmdnab.dev/#about">About</a>
+      </div>
+      <button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle color theme" hidden><span aria-hidden="true" id="theme-symbol"></span></button>
+      <a class="hire primary" href="https://www.mhmdnab.dev/contact">Hire Me</a>
+    </nav>
+  </header>
+
+  <main id="workspace" data-active="json">
+      <div class="intro">
+        <canvas id="brand-texture" aria-hidden="true"></canvas>
+        <p class="category" id="category">Data</p>
+        <h1 id="workspace-title" tabindex="-1"><span id="title-prefix">JSON</span> <em id="title-emphasis">Formatter</em></h1>
+        <p id="description">Format, validate, or minify JSON without changing its values.</p>
+      </div>
+
+      <div class="workspace-body">
+      <nav class="tool-nav" aria-label="Developer tools">
+        <a href="#json" data-route="json" aria-current="page">JSON Formatter</a>
+        <a href="#diff" data-route="diff">Text Diff</a>
+        <a href="#time" data-route="time">Timestamp Converter</a>
+      </nav>
+
+      <section data-panel="json" aria-label="JSON Formatter">
+        <div class="toolbar">
+          <div class="actions">
+            <button type="button" class="primary" id="format">Format</button>
+            <button type="button" id="minify">Minify</button>
+            <button type="button" id="validate">Validate</button>
+            <label class="select-wrap"><span class="sr-only">Indentation</span><select id="indent"><option value="2">2 spaces</option><option value="4">4 spaces</option></select></label>
+          </div>
+          <button type="button" class="quiet" data-example="json">Load example</button>
+        </div>
+        <div class="editor-grid">
+          <div class="editor">
+            <header><label for="json-input">Input</label><span>JSON</span></header>
+            <textarea id="json-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder='{"key":"value"}'></textarea>
+          </div>
+          <div class="editor">
+            <header><label for="json-output">Output</label><button class="small" type="button" data-copy="json-output">Copy</button></header>
+            <textarea id="json-output" readonly spellcheck="false" placeholder="Formatted JSON appears here"></textarea>
+          </div>
+        </div>
+        <p class="result" id="json-result" role="status"></p>
+      </section>
+
+      <section data-panel="diff" aria-label="Text Diff" hidden>
+        <div class="toolbar">
+          <div class="actions"><button type="button" class="primary" id="compare">Compare</button></div>
+          <button type="button" class="quiet" data-example="diff">Load example</button>
+        </div>
+        <div class="editor-grid">
+          <div class="editor"><header><label for="diff-before">Original</label></header><textarea id="diff-before" spellcheck="false" placeholder="Paste the original text"></textarea></div>
+          <div class="editor"><header><label for="diff-after">Modified</label></header><textarea id="diff-after" spellcheck="false" placeholder="Paste the modified text"></textarea></div>
+        </div>
+        <p class="result" id="diff-result" role="status"></p>
+        <div id="diff-output" class="diff-output" aria-label="Line-by-line changes" tabindex="0" hidden></div>
+      </section>
+
+      <section data-panel="time" aria-label="Timestamp Converter" hidden>
+        <div class="time-card">
+          <label for="time-input">Date or timestamp</label>
+          <div class="time-inputs">
+            <input id="time-input" type="text" spellcheck="false" autocomplete="off" placeholder="2026-12-08T12:00:00Z">
+            <label class="select-wrap"><span class="sr-only">Timestamp input format</span><select id="time-unit"><option value="iso">ISO 8601</option><option value="seconds">Unix seconds</option><option value="milliseconds">Unix milliseconds</option></select></label>
+          </div>
+          <div class="actions">
+            <button type="button" class="primary" id="convert">Convert</button>
+            <button type="button" id="now">Use current time</button>
+          </div>
+        </div>
+        <p class="result" id="time-result" role="status"></p>
+        <dl id="time-output" class="time-output" hidden>
+          <div><dt>UTC</dt><dd><code id="utc"></code><button type="button" class="small" data-copy="utc" aria-label="Copy UTC time">Copy</button></dd></div>
+          <div><dt>Local time</dt><dd><code id="local-time"></code></dd></div>
+          <div><dt>Unix seconds</dt><dd><code id="unix-seconds"></code><button type="button" class="small" data-copy="unix-seconds" aria-label="Copy Unix seconds">Copy</button></dd></div>
+          <div><dt>Unix milliseconds</dt><dd><code id="unix-ms"></code><button type="button" class="small" data-copy="unix-ms" aria-label="Copy Unix milliseconds">Copy</button></dd></div>
+        </dl>
+      </section>
+
+      <noscript><p class="result">Enable JavaScript to use these tools.</p></noscript>
+      <div class="workspace-footer"><span class="local">Your input stays in this browser.</span><span class="shortcut"><kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd> to run</span></div>
+      </div>
+  </main>
+  <footer class="site-footer"><a href="https://www.mhmdnab.dev/">moe.dev</a><span>2026 — Mohamad Naboulsi</span><div><a href="https://github.com/mhmdnab">GitHub</a><a href="mailto:hello@mhmdnab.dev">Email</a></div></footer>
+</body>
+</html>
