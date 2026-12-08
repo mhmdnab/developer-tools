@@ -36,8 +36,11 @@ export const utilities = {
   'json-csv': {
     title: 'JSON to CSV', category: 'Data', description: 'Convert one object or a list of objects. Use a row path to export a nested list.',
     example: '[{"name":"Moe","tool":"JSON"},{"name":"Lina","tool":"Text Diff"}]',
-    fields: { path: { label: 'Row path (optional)', placeholder: 'e.g. data' } },
-    run: (text, { path }) => jsonToCsv(text, path)
+    fields: {
+      path: { label: 'Row path (optional)', placeholder: 'e.g. data' },
+      columns: select('Columns', [['nested', 'Keep nested values'], ['flat', 'Flatten nested objects']])
+    },
+    run: (text, { path, columns }) => jsonToCsv(text, path, columns === 'flat')
   },
   uuid: {
     title: 'UUID Generator', category: 'Generators', description: 'Generate random version 4 UUIDs, one per line.',

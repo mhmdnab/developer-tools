@@ -1,3 +1,5 @@
+import { mountCsvPreview } from './csv-preview.mjs';
+
 export function mountUtility(key, tool, showStatus) {
   const panel = document.getElementById('utility-template').content.firstElementChild.cloneNode(true);
   panel.dataset.panel = key;
@@ -55,10 +57,12 @@ export function mountUtility(key, tool, showStatus) {
     label.append(caption, control);
     actions.append(label);
   }
+  const csvPreview = key === 'json-csv' ? mountCsvPreview(form, input, output) : null;
 
   function clear() {
     revision++;
     output.value = '';
+    csvPreview?.reset();
     showStatus(key, '');
   }
 
@@ -72,6 +76,7 @@ export function mountUtility(key, tool, showStatus) {
       const value = await tool.run(input.value, values);
       if (pending !== revision) return;
       output.value = value;
+      csvPreview?.show(value);
       showStatus(key, value === '' ? 'Output is empty.' : 'Done.');
     } catch (error) {
       if (pending === revision) showStatus(key, error.message || 'This input could not be processed.', true);

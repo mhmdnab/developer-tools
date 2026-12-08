@@ -53,6 +53,16 @@ test('JSON to CSV accepts a single object and can select rows from an API respon
   assert.throws(() => jsonToCsv('{}', 'constructor'), /No rows found/);
 });
 
+test('CSV flattens nested objects into columns and keeps arrays in their own cells', () => {
+  const input = '{"data":[{"customer":{"name":"Moe"},"items":["first","second"]},{"customer":{"email":"a@example.com"}}]}';
+  assert.deepEqual(JSON.parse(csvToJson(jsonToCsv(input, 'data', true))), [
+    { 'customer.name': 'Moe', items: '["first","second"]', 'customer.email': '' },
+    { 'customer.name': '', items: '', 'customer.email': 'a@example.com' }
+  ]);
+  assert.throws(() => jsonToCsv('{"a.b":1,"a":{"b":2}}', '', true), /same flattened column/);
+  assert.deepEqual(JSON.parse(csvToJson(jsonToCsv('[{"value":null}]'))), [{ value: '' }]);
+});
+
 test('generators use the requested number and character groups', () => {
   const uuids = uuidBatch(12).split('\n');
   assert.equal(new Set(uuids).size, 12);

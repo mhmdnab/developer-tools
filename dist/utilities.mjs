@@ -46,7 +46,7 @@ export function decodeHtml(text) {
   });
 }
 
-function parseCsv(input) {
+export function parseCsv(input) {
   const text = input.replace(/^\uFEFF/, '');
   if (!text) return [];
   const rows = [];
@@ -105,7 +105,26 @@ export function csvToJson(text) {
   return JSON.stringify(data, null, 2);
 }
 
-export function jsonToCsv(text, path = '') {
+function flattenCsvRow(row) {
+  const columns = Object.create(null);
+  const visit = (object, prefix) => {
+    for (const [key, value] of Object.entries(object)) {
+      const column = prefix + key;
+      if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length) {
+        visit(value, column + '.');
+      } else {
+        if (Object.hasOwn(columns, column)) {
+          throw new Error('Two fields share the same flattened column name. Choose Keep nested values.');
+        }
+        columns[column] = value;
+      }
+    }
+  };
+  visit(row, '');
+  return columns;
+}
+
+export function jsonToCsv(text, path = '', flatten = false) {
   let source = JSON.parse(text, (_key, value) => {
     if (typeof value === 'number' && (!Number.isFinite(value) || (Number.isInteger(value) && !Number.isSafeInteger(value)))) {
       throw new Error('Write integers outside JavaScript’s safe range as JSON strings to preserve them.');
@@ -120,10 +139,11 @@ export function jsonToCsv(text, path = '') {
       source = source[key];
     }
   }
-  const rows = Array.isArray(source) ? source : [source];
-  if (rows.some(row => !row || typeof row !== 'object' || Array.isArray(row))) {
+  const records = Array.isArray(source) ? source : [source];
+  if (records.some(row => !row || typeof row !== 'object' || Array.isArray(row))) {
     throw new Error('Use a JSON object, an array of objects, or a path to either.');
   }
+  const rows = flatten ? records.map(flattenCsvRow) : records;
   const headers = [...new Set(rows.flatMap(Object.keys))];
   if (!headers.length) return '';
   if (headers.length * rows.length > 250_000) throw new Error('The converted table is too large. Try fewer rows at a time.');
@@ -133,7 +153,10 @@ export function jsonToCsv(text, path = '') {
   };
   return [
     headers.map(quote).join(','),
-    ...rows.map(row => headers.map(key => quote(Object.hasOwn(row, key) ? row[key] : '')).join(','))
+    ...rows.map(row => {
+      const line = headers.map(key => quote(Object.hasOwn(row, key) ? row[key] : '')).join(',');
+      return line || '""';
+    })
   ].join('\n');
 }
 
