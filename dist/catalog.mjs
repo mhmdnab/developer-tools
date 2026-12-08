@@ -34,8 +34,10 @@ export const utilities = {
     example: 'name,notes\nMoe,"Uses JS, CSS and HTML"\nLina,"Said ""hello"""', run: csvToJson
   },
   'json-csv': {
-    title: 'JSON to CSV', category: 'Data', description: 'Turn a JSON array of objects into CSV with a shared header row.',
-    example: '[{"name":"Moe","tool":"JSON"},{"name":"Lina","tool":"Text Diff"}]', run: jsonToCsv
+    title: 'JSON to CSV', category: 'Data', description: 'Convert one object or a list of objects. Use a row path to export a nested list.',
+    example: '[{"name":"Moe","tool":"JSON"},{"name":"Lina","tool":"Text Diff"}]',
+    fields: { path: { label: 'Row path (optional)', placeholder: 'e.g. data' } },
+    run: (text, { path }) => jsonToCsv(text, path)
   },
   uuid: {
     title: 'UUID Generator', category: 'Generators', description: 'Generate random version 4 UUIDs, one per line.',

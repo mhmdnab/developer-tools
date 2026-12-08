@@ -42,6 +42,17 @@ test('CSV supports quoted delimiters, quotes, multiline text and heterogeneous o
   assert.equal(jsonToCsv('[{"id":"900719925474099355"}]'), 'id\n900719925474099355');
 });
 
+test('JSON to CSV accepts a single object and can select rows from an API response', () => {
+  const response = '{"status":"ok","data":[{"id":"a"},{"id":"b"}],"meta":{"items":[]}}';
+  assert.equal(jsonToCsv('{"id":"a","name":"one"}'), 'id,name\na,one');
+  assert.equal(jsonToCsv(response, 'data'), 'id\na\nb');
+  assert.equal(jsonToCsv(response, 'meta.items'), '');
+  assert.match(jsonToCsv(response), /^status,data,meta\nok,/);
+  assert.throws(() => jsonToCsv(response, 'meta.missing'), /No rows found/);
+  assert.throws(() => jsonToCsv(response, 'status'), /Use a JSON object/);
+  assert.throws(() => jsonToCsv('{}', 'constructor'), /No rows found/);
+});
+
 test('generators use the requested number and character groups', () => {
   const uuids = uuidBatch(12).split('\n');
   assert.equal(new Set(uuids).size, 12);

@@ -34,7 +34,7 @@ export function mountUtility(key, tool, showStatus) {
     if (field.options) {
       control = document.createElement('select');
       for (const [value, text] of field.options) control.append(new Option(text, value));
-    } else {
+    } else if (field.min !== undefined) {
       control = document.createElement('input');
       control.type = 'number';
       control.defaultValue = field.value;
@@ -42,6 +42,14 @@ export function mountUtility(key, tool, showStatus) {
       control.max = field.max;
       control.step = field.step;
       control.required = true;
+    } else {
+      control = document.createElement('input');
+      control.type = 'text';
+      control.placeholder = field.placeholder;
+      control.maxLength = 240;
+      control.autocomplete = 'off';
+      control.spellcheck = false;
+      control.setAttribute('autocapitalize', 'off');
     }
     control.name = name;
     label.append(caption, control);

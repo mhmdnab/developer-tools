@@ -105,15 +105,24 @@ export function csvToJson(text) {
   return JSON.stringify(data, null, 2);
 }
 
-export function jsonToCsv(text) {
-  const rows = JSON.parse(text, (_key, value) => {
+export function jsonToCsv(text, path = '') {
+  let source = JSON.parse(text, (_key, value) => {
     if (typeof value === 'number' && (!Number.isFinite(value) || (Number.isInteger(value) && !Number.isSafeInteger(value)))) {
       throw new Error('Write integers outside JavaScript’s safe range as JSON strings to preserve them.');
     }
     return value;
   });
-  if (!Array.isArray(rows) || rows.some(row => !row || typeof row !== 'object' || Array.isArray(row))) {
-    throw new Error('Use a JSON array of objects.');
+  if (path.trim()) {
+    for (const key of path.trim().split('.')) {
+      if (!key || !source || typeof source !== 'object' || !Object.hasOwn(source, key)) {
+        throw new Error('No rows found at that path. Check the property names and try again.');
+      }
+      source = source[key];
+    }
+  }
+  const rows = Array.isArray(source) ? source : [source];
+  if (rows.some(row => !row || typeof row !== 'object' || Array.isArray(row))) {
+    throw new Error('Use a JSON object, an array of objects, or a path to either.');
   }
   const headers = [...new Set(rows.flatMap(Object.keys))];
   if (!headers.length) return '';

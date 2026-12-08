@@ -203,6 +203,7 @@ kbd { padding: 2px 4px; border: 1px solid var(--border); border-radius: 4px; fon
   background: var(--glass);
   color: var(--ink);
 }
+.utility-field input[type="text"] { width: 18ch; }
 .editor-grid.single-editor { grid-template-columns: minmax(0, 1fr); }
 .single-editor textarea { height: 175px; min-height: 120px; }
 
