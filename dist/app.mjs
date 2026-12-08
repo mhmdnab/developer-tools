@@ -1,4 +1,7 @@
 import { compareLines, convertTime, transformJson } from './tools.mjs';
+import { utilities } from './catalog.mjs';
+import { mountDirectory } from './directory.mjs';
+import { mountUtility } from './utility-view.mjs';
 
 const $ = id => document.getElementById(id);
 const routes = {
@@ -19,15 +22,25 @@ const routes = {
     title: 'Timestamp Converter',
     description: 'Convert between Unix timestamps, UTC, and your local time.',
     run: runTime
-  }
+  },
+  ...utilities
 };
 
-const exampleJson = '{"project":"mhmdnab.dev","tools":["JSON Formatter","Text Diff","Timestamp Converter"],"browserOnly":true}';
+const home = {
+  category: 'moe.dev',
+  title: 'Developer Tools',
+  description: 'Format, convert, compare, and generate in your browser.'
+};
+const mountedUtilities = new Map();
+const exampleJson = '{"project":"mhmdnab.dev","categories":["Data","Text","Encoding","CSS"],"browserOnly":true}';
 
 function showRoute() {
   const requested = location.hash.slice(1);
-  const key = Object.hasOwn(routes, requested) ? requested : 'json';
-  const route = routes[key];
+  const key = Object.hasOwn(routes, requested) ? requested : 'all';
+  const route = key === 'all' ? home : routes[key];
+  if (Object.hasOwn(utilities, key) && !mountedUtilities.has(key)) {
+    mountedUtilities.set(key, mountUtility(key, route, status));
+  }
   $('workspace').dataset.active = key;
   const split = route.title.lastIndexOf(' ');
   $('title-prefix').textContent = route.title.slice(0, split);
@@ -37,10 +50,9 @@ function showRoute() {
   document.querySelectorAll('[data-panel]').forEach(panel => {
     panel.hidden = panel.dataset.panel !== key;
   });
-  document.querySelectorAll('[data-route]').forEach(link => {
-    if (link.dataset.route === key) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  });
+  $('workspace-nav').hidden = key === 'all';
+  $('run-shortcut').hidden = key === 'all';
+  $('selected-tool').textContent = route.title;
   document.title = route.title + ' · moe.dev';
 }
 
@@ -145,31 +157,48 @@ for (const [tool, inputs] of Object.entries({
   }
 }
 
-document.querySelectorAll('[data-copy]').forEach(button => {
-  button.addEventListener('click', async () => {
-    const output = $(button.dataset.copy);
-    const text = output.value ?? output.textContent;
-    const key = $('workspace').dataset.active;
-    if (!text) {
-      status(key, 'Run the tool before copying.');
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(text);
-      status(key, 'Copied to clipboard.');
-    } catch {
-      status(key, 'Clipboard access is unavailable. Select the output and copy it manually.', true);
-    }
-  });
+document.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-copy]');
+  if (!button) return;
+  const output = $(button.dataset.copy);
+  const text = output.value ?? output.textContent;
+  const key = $('workspace').dataset.active;
+  if (!text) {
+    status(key, 'There is no output to copy.');
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    status(key, 'Copied to clipboard.');
+  } catch {
+    status(key, 'Clipboard access is unavailable. Select the output and copy it manually.', true);
+  }
 });
-window.addEventListener('hashchange', showRoute);
+document.querySelector('.skip').addEventListener('click', event => {
+  event.preventDefault();
+  $('workspace-title').focus();
+});
+window.addEventListener('hashchange', () => {
+  showRoute();
+  window.scrollTo(0, 0);
+  $('workspace-title').focus({ preventScroll: true });
+});
 document.addEventListener('keydown', event => {
+  const key = $('workspace').dataset.active;
   if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+    if (key === 'all') return;
     event.preventDefault();
-    routes[$('workspace').dataset.active].run();
+    const run = mountedUtilities.get(key) || routes[key].run;
+    run();
+  }
+  if (event.key === '/' && key === 'all' && !event.ctrlKey && !event.metaKey &&
+      !event.target.closest('input, textarea, select, [contenteditable]')) {
+    event.preventDefault();
+    $('tool-search').focus();
   }
 });
 
+mountDirectory(routes, ['Data', 'Text', 'Encoding', 'Generators', 'Numbers', 'CSS', 'Dates']);
 $('json-input').value = exampleJson;
 runJson('format');
 showRoute();

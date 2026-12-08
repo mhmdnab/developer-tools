@@ -91,10 +91,9 @@ h1 em { color: var(--accent); font-weight: 400; text-shadow: 0 0 24px var(--acce
 .intro > p:last-child { max-width: 530px; margin: 16px auto 0; color: var(--muted); font-weight: 400; line-height: 1.65; text-wrap: pretty; }
 
 .workspace-body { width: min(100% - 48px, 1120px); margin: 0 auto; padding-bottom: 27px; }
-.tool-nav { display: flex; gap: clamp(10px, 2.5vw, 35px); margin: 0 0 20px; border-bottom: 1px solid var(--border); }
-.tool-nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 7px 2px 9px; border-bottom: 2px solid transparent; color: var(--muted); font-size: .875rem; font-weight: 600; text-decoration: none; }
+.tool-nav { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: .875rem; }
+.tool-nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 7px 2px 9px; color: var(--accent-ui); font-weight: 600; text-decoration: none; }
 .tool-nav a:hover { color: var(--ink); }
-.tool-nav a[aria-current] { border-color: var(--accent); color: var(--accent-ui); }
 
 .toolbar, .actions, .editor header { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
 .toolbar { justify-content: space-between; margin-bottom: 11px; }
@@ -152,4 +151,66 @@ kbd { padding: 2px 4px; border: 1px solid var(--border); border-radius: 4px; fon
 
 @media (max-width: 360px) {
   .portfolio-sections { display: none; }
+}
+
+#workspace[data-active="all"] .intro { padding-bottom: clamp(25px, 4vw, 53px); }
+.directory-toolbar { display: flex; align-items: center; gap: 16px; }
+.directory-search { position: relative; flex: 1; }
+.directory-search input {
+  display: block;
+  width: 100%;
+  min-height: 53px;
+  padding: 12px 44px 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--glass);
+  color: var(--ink);
+}
+.search-key { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--muted); }
+.directory-search:focus-within .search-key { visibility: hidden; }
+.directory-count { color: var(--muted); font-size: .875rem; white-space: nowrap; }
+.category-filters { display: flex; flex-wrap: wrap; gap: 7px; margin-block: 14px 27px; }
+.category-filters button { min-height: 34px; padding: 5px 12px; border-radius: 99px; color: var(--muted); }
+.category-filters button[aria-pressed="true"] { background: var(--accent-glow); color: var(--accent-ui); border-color: var(--accent-ui); }
+.tool-group { margin-bottom: 30px; }
+.tool-group h2 { margin: 0 0 11px; font: 400 1.75rem/1.15 var(--serif); }
+.tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; padding: 0; margin: 0; list-style: none; }
+.tool-grid li { display: flex; min-width: 0; }
+.tool-grid a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px 16px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--glass);
+  text-decoration: none;
+}
+.tool-grid a:hover { border-color: var(--accent-ui); background: var(--glass-hover); }
+.tool-title { color: var(--ink); font-weight: 650; }
+.tool-description { color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.no-tools { color: var(--muted); padding-block: 9px 27px; }
+#utility-panels .toolbar, #utility-panels .actions { align-items: end; }
+.utility-field { display: flex; flex-direction: column; gap: 5px; }
+.utility-field > span { color: var(--muted); font-size: .875rem; }
+.utility-field input {
+  width: 10ch;
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--glass);
+  color: var(--ink);
+}
+.editor-grid.single-editor { grid-template-columns: minmax(0, 1fr); }
+.single-editor textarea { height: 175px; min-height: 120px; }
+
+@media (max-width: 810px) {
+  .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 490px) {
+  .tool-grid { grid-template-columns: minmax(0, 1fr); }
+  .directory-toolbar { gap: 11px; }
+  .utility-field select { max-width: min(100%, 16rem); }
 }

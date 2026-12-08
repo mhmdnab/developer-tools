@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f7f8">
-  <meta name="description" content="Browser-based JSON formatting, text comparison, and timestamp conversion by Mohamad Naboulsi.">
+  <meta name="description" content="Browser-based tools for JSON, text, encoding, timestamps, CSS, and more by Mohamad Naboulsi.">
   <title>Developer Tools · moe.dev</title>
   <link rel="icon" href="./favicon.ico">
   <script src="./theme.js"></script>
@@ -26,22 +26,36 @@
     </nav>
   </header>
 
-  <main id="workspace" data-active="json">
+  <main id="workspace" data-active="all">
       <div class="intro">
         <canvas id="brand-texture" aria-hidden="true"></canvas>
-        <p class="category" id="category">Data</p>
-        <h1 id="workspace-title" tabindex="-1"><span id="title-prefix">JSON</span> <em id="title-emphasis">Formatter</em></h1>
-        <p id="description">Format, validate, or minify JSON without changing its values.</p>
+        <p class="category" id="category">moe.dev</p>
+        <h1 id="workspace-title" tabindex="-1"><span id="title-prefix">Developer</span> <em id="title-emphasis">Tools</em></h1>
+        <p id="description">Format, convert, compare, and generate in your browser.</p>
       </div>
 
       <div class="workspace-body">
-      <nav class="tool-nav" aria-label="Developer tools">
-        <a href="#json" data-route="json" aria-current="page">JSON Formatter</a>
-        <a href="#diff" data-route="diff">Text Diff</a>
-        <a href="#time" data-route="time">Timestamp Converter</a>
+      <nav class="tool-nav" id="workspace-nav" aria-label="Developer tools" hidden>
+        <a href="#all">All tools</a>
+        <span aria-hidden="true">/</span>
+        <span id="selected-tool"></span>
       </nav>
 
-      <section data-panel="json" aria-label="JSON Formatter">
+      <section data-panel="all" id="tool-directory" aria-label="All developer tools">
+        <div class="directory-toolbar">
+          <label class="directory-search">
+            <span class="sr-only">Search tools</span>
+            <input id="tool-search" type="search" placeholder="Search tools…" autocomplete="off">
+            <kbd class="search-key" aria-hidden="true">/</kbd>
+          </label>
+          <p id="tool-count" class="directory-count" role="status"></p>
+        </div>
+        <div id="category-filters" class="category-filters" role="group" aria-label="Filter by category"></div>
+        <div id="tool-groups"></div>
+        <p id="no-tools" class="no-tools" hidden>No tools match. Try another search or category.</p>
+      </section>
+
+      <section data-panel="json" aria-label="JSON Formatter" hidden>
         <div class="toolbar">
           <div class="actions">
             <button type="button" class="primary" id="format">Format</button>
@@ -98,8 +112,30 @@
         </dl>
       </section>
 
+      <div id="utility-panels"></div>
+      <template id="utility-template">
+        <section hidden>
+          <form>
+            <div class="toolbar">
+              <div class="actions"><button class="primary" type="submit">Run</button></div>
+              <button class="quiet" type="button" data-example>Load example</button>
+            </div>
+            <div class="editor-grid">
+              <div class="editor" data-input>
+                <header><label>Input</label></header>
+                <textarea autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+              </div>
+              <div class="editor" data-output>
+                <header><label>Output</label><button type="button" class="small" data-copy>Copy</button></header>
+                <textarea readonly spellcheck="false" placeholder="Output appears here"></textarea>
+              </div>
+            </div>
+            <p class="result" role="status"></p>
+          </form>
+        </section>
+      </template>
       <noscript><p class="result">Enable JavaScript to use these tools.</p></noscript>
-      <div class="workspace-footer"><span class="local">Your input stays in this browser.</span><span class="shortcut"><kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd> to run</span></div>
+      <div class="workspace-footer"><span class="local">Your input stays in this browser.</span><span class="shortcut" id="run-shortcut" hidden><kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd> to run</span></div>
       </div>
   </main>
   <footer class="site-footer"><a href="https://www.mhmdnab.dev/">moe.dev</a><span>2026 — Mohamad Naboulsi</span><div><a href="https://github.com/mhmdnab">GitHub</a><a href="mailto:hello@mhmdnab.dev">Email</a></div></footer>
